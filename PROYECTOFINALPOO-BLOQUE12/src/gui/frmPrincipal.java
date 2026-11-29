@@ -59,6 +59,7 @@ public class frmPrincipal extends javax.swing.JFrame {
         
         mnitmEmpleados = crearItem("Empleados", "edit.png", mnMantenimiento);
         
+        mnitmCerrarSesion = crearItem("Cerrar sesion", "cerrar.png", mnSalir);
         mnitmSalir = crearItem("Salir del sistema", "cerrar.png", mnSalir);
         
         menuBar.add(mnMantenimiento);
@@ -73,6 +74,11 @@ public class frmPrincipal extends javax.swing.JFrame {
                 frmMantenimientoEmpleados frm = new frmMantenimientoEmpleados();
                 frm.setLocationRelativeTo(null);
                 frm.setVisible(true);
+            }
+        });
+        mnitmCerrarSesion.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                mnitmCerrarSesionActionPerformed(evt);
             }
         });
         mnitmSalir.addActionListener(new java.awt.event.ActionListener() {
@@ -96,6 +102,17 @@ public class frmPrincipal extends javax.swing.JFrame {
         mnitmEmpleados.setVisible(Sistema.empleadoActual.puedeAcceder("Personal"));
     }
     
+    private void mnitmCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {
+        int respuesta = JOptionPane.showConfirmDialog(this, "Desea cerrar sesion?", "Confirmar",
+                JOptionPane.YES_NO_OPTION);
+        if(respuesta == JOptionPane.YES_OPTION){
+            Sistema.empleadoActual = null;
+            frmLogin frm = new frmLogin();
+            frm.setLocationRelativeTo(null);
+            frm.setVisible(true);
+            this.dispose();
+        }
+    }
 
     /**
      * @param args the command line arguments
@@ -124,6 +141,7 @@ public class frmPrincipal extends javax.swing.JFrame {
     private JMenu mnReportes;
     private JMenu mnSalir;
     private JMenuItem mnitmEmpleados;
+    private JMenuItem mnitmCerrarSesion;
     private JMenuItem mnitmSalir;
     // End of variables declaration
 }
