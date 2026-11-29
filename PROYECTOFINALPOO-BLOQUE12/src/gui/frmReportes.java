@@ -9,6 +9,7 @@ import clases.Empleado;
 import clases.IngenieroResidente;
 import clases.Partida;
 import clases.Venta;
+import clases.Comprobante;
 import java.time.LocalDate;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
@@ -34,6 +35,8 @@ public class frmReportes extends javax.swing.JFrame {
         modelo = new DefaultTableModel();
         tbReporte.setModel(modelo);
         txtFechaCorte.setText(LocalDate.now().toString());
+        txtDesde.setText(LocalDate.now().withDayOfMonth(1).toString());
+        txtHasta.setText(LocalDate.now().toString());
         setDefaultCloseOperation(javax.swing.JFrame.DISPOSE_ON_CLOSE);
     }
     
@@ -185,6 +188,56 @@ public class frmReportes extends javax.swing.JFrame {
         lblTotal.setText("Deuda vencida total: " + Validacion.moneda(totalAdeudado + totalIntereses));
     }
     
+    //---------------- Reporte 5: ingresos por rango de fechas ----------------
+    void reporteIngresos(){
+        if(!Validacion.esFecha(txtDesde.getText()) || !Validacion.esFecha(txtHasta.getText())){
+            JOptionPane.showMessageDialog(this, "Ingrese las fechas con formato aaaa-mm-dd");
+            return;
+        }
+        LocalDate desde = Validacion.convertirFecha(txtDesde.getText());
+        LocalDate hasta = Validacion.convertirFecha(txtHasta.getText());
+        if(desde.isAfter(hasta)){
+            JOptionPane.showMessageDialog(this, "La fecha inicial no puede ser mayor que la final");
+            return;
+        }
+        prepararTabla(new String[]{"Proyecto", "Unidades", "Adicionales", "Paquetes", "Intereses", "Total"});
+        double totalUnidades = 0, totalAdicionales = 0, totalPaquetes = 0, totalIntereses = 0;
+        
+        for (int i = 0; i < Sistema.gestionProyecto.obtenerTotalProyectos(); i++) {
+            Proyecto proyecto = Sistema.gestionProyecto.obtenerProyectos()[i];
+            double unidades = 0, adicionales = 0, paquetes = 0, intereses = 0;
+            
+            for (int j = 0; j < Sistema.gestionVenta.obtenerTotalComprobantes(); j++) {
+                Comprobante comprobante = Sistema.gestionVenta.obtenerComprobantes()[j];
+                Venta venta = comprobante.getVenta();
+                if(!venta.getUnidad().getCodigoProyecto().equals(proyecto.getCodigo())){
+                    continue;
+                }
+                if(comprobante.getFecha().isBefore(desde) || comprobante.getFecha().isAfter(hasta)){
+                    continue;
+                }
+                //Cada pago se reparte segun lo que pesa cada concepto en el precio total
+                double precioTotal = venta.calcularPrecioTotal();
+                unidades += comprobante.getMonto() * venta.getPrecioUnidad() / precioTotal;
+                adicionales += comprobante.getMonto() * venta.calcularPrecioAdicionales() / precioTotal;
+                paquetes += comprobante.getMonto() * venta.calcularPrecioPaquetes() / precioTotal;
+                intereses += comprobante.getInteres();
+            }
+            double total = unidades + adicionales + paquetes + intereses;
+            modelo.addRow(new Object[]{proyecto.getCodigo() + " - " + proyecto.getNombre(),
+                Validacion.moneda(unidades), Validacion.moneda(adicionales), Validacion.moneda(paquetes),
+                Validacion.moneda(intereses), Validacion.moneda(total)});
+            totalUnidades += unidades;
+            totalAdicionales += adicionales;
+            totalPaquetes += paquetes;
+            totalIntereses += intereses;
+        }
+        double totalGeneral = totalUnidades + totalAdicionales + totalPaquetes + totalIntereses;
+        modelo.addRow(new Object[]{"TOTAL", Validacion.moneda(totalUnidades), Validacion.moneda(totalAdicionales),
+            Validacion.moneda(totalPaquetes), Validacion.moneda(totalIntereses), Validacion.moneda(totalGeneral)});
+        lblTotal.setText("Ingresos del " + desde + " al " + hasta + ": " + Validacion.moneda(totalGeneral));
+    }
+    
     private void agregar(JComponent componente, int x, int y, int ancho, int alto){
         componente.setBounds(x, y, ancho, alto);
         getContentPane().add(componente);
@@ -197,9 +250,14 @@ public class frmReportes extends javax.swing.JFrame {
         cboReporte.addItem("Productividad de asesores");
         cboReporte.addItem("Avance registrado por ingeniero");
         cboReporte.addItem("Cartera morosa");
+        cboReporte.addItem("Ingresos por rango de fechas");
         btnGenerar = new JButton("Generar");
         lblFechaCorte = new JLabel("Fecha de corte");
         txtFechaCorte = new JTextField();
+        lblDesde = new JLabel("Desde");
+        txtDesde = new JTextField();
+        lblHasta = new JLabel("Hasta");
+        txtHasta = new JTextField();
         lblTotal = new JLabel(" ");
         tbReporte = new JTable();
         jScrollPane1 = new JScrollPane(tbReporte);
@@ -212,6 +270,10 @@ public class frmReportes extends javax.swing.JFrame {
         agregar(btnGenerar, 390, 20, 110, 25);
         agregar(lblFechaCorte, 30, 55, 100, 25);
         agregar(txtFechaCorte, 130, 55, 100, 25);
+        agregar(lblDesde, 260, 55, 50, 25);
+        agregar(txtDesde, 310, 55, 100, 25);
+        agregar(lblHasta, 430, 55, 50, 25);
+        agregar(txtHasta, 480, 55, 100, 25);
         agregar(jScrollPane1, 30, 95, 820, 330);
         lblTotal.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
         agregar(lblTotal, 30, 435, 820, 25);
@@ -239,6 +301,9 @@ public class frmReportes extends javax.swing.JFrame {
         if(reporte.equals("Cartera morosa")){
             reporteCarteraMorosa();
         }
+        if(reporte.equals("Ingresos por rango de fechas")){
+            reporteIngresos();
+        }
     }
 
     // Variables declaration
@@ -250,5 +315,9 @@ public class frmReportes extends javax.swing.JFrame {
     private JTable tbReporte;
     private JLabel lblFechaCorte;
     private JTextField txtFechaCorte;
+    private JLabel lblDesde;
+    private JLabel lblHasta;
+    private JTextField txtDesde;
+    private JTextField txtHasta;
     // End of variables declaration
 }
