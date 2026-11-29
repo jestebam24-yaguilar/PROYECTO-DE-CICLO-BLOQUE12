@@ -1,0 +1,130 @@
+/*
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+ * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
+ */
+package gui;
+
+import clases.Proyecto;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JComponent;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.table.DefaultTableModel;
+import utilitario.Sistema;
+import utilitario.Validacion;
+
+/**
+ *
+ * @author Lee
+ */
+public class frmReportes extends javax.swing.JFrame {
+    private DefaultTableModel modelo;
+
+    public frmReportes() {
+        initComponents();
+        modelo = new DefaultTableModel();
+        tbReporte.setModel(modelo);
+        setDefaultCloseOperation(javax.swing.JFrame.DISPOSE_ON_CLOSE);
+    }
+    
+    //Prepara la tabla con las columnas del reporte elegido
+    void prepararTabla(String[] columnas){
+        modelo = new DefaultTableModel();
+        for (int i = 0; i < columnas.length; i++) {
+            modelo.addColumn(columnas[i]);
+        }
+        tbReporte.setModel(modelo);
+    }
+    
+    //---------------- Reporte 1: inventario ----------------
+    void reporteInventario(){
+        prepararTabla(new String[]{"Proyecto", "Torre", "Disponibles", "Separadas", "Vendidas",
+            "Entregadas", "Total", "% Vendido"});
+        int totalDisponibles = 0, totalSeparadas = 0, totalVendidas = 0, totalEntregadas = 0;
+        
+        for (int i = 0; i < Sistema.gestionProyecto.obtenerTotalProyectos(); i++) {
+            Proyecto proyecto = Sistema.gestionProyecto.obtenerProyectos()[i];
+            for (int t = 0; t < proyecto.getCantidadTorres(); t++) {
+                String torre = proyecto.nombreTorre(t);
+                int disponibles = Sistema.gestionUnidad.contarPorEstado(proyecto.getCodigo(), torre, "Disponible");
+                int separadas = Sistema.gestionUnidad.contarPorEstado(proyecto.getCodigo(), torre, "Separada");
+                int vendidas = Sistema.gestionUnidad.contarPorEstado(proyecto.getCodigo(), torre, "Vendida");
+                int entregadas = Sistema.gestionUnidad.contarPorEstado(proyecto.getCodigo(), torre, "Entregada");
+                int total = disponibles + separadas + vendidas + entregadas;
+                double porcentaje = 0;
+                if(total > 0){
+                    porcentaje = (vendidas + entregadas) * 100.0 / total;
+                }
+                Object[] fila = {proyecto.getCodigo() + " - " + proyecto.getNombre(), torre, disponibles,
+                    separadas, vendidas, entregadas, total, String.format("%.2f%%", porcentaje)};
+                modelo.addRow(fila);
+                
+                totalDisponibles += disponibles;
+                totalSeparadas += separadas;
+                totalVendidas += vendidas;
+                totalEntregadas += entregadas;
+            }
+        }
+        int totalGeneral = totalDisponibles + totalSeparadas + totalVendidas + totalEntregadas;
+        double porcentajeGeneral = 0;
+        if(totalGeneral > 0){
+            porcentajeGeneral = (totalVendidas + totalEntregadas) * 100.0 / totalGeneral;
+        }
+        modelo.addRow(new Object[]{"TOTAL", "", totalDisponibles, totalSeparadas, totalVendidas,
+            totalEntregadas, totalGeneral, String.format("%.2f%%", porcentajeGeneral)});
+        lblTotal.setText("Unidades registradas: " + totalGeneral);
+    }
+    
+    private void agregar(JComponent componente, int x, int y, int ancho, int alto){
+        componente.setBounds(x, y, ancho, alto);
+        getContentPane().add(componente);
+    }
+
+    private void initComponents() {
+        lblReporte = new JLabel("Reporte");
+        cboReporte = new JComboBox<>();
+        cboReporte.addItem("Inventario por proyecto y torre");
+        btnGenerar = new JButton("Generar");
+        lblTotal = new JLabel(" ");
+        tbReporte = new JTable();
+        jScrollPane1 = new JScrollPane(tbReporte);
+
+        setTitle(".: Reportes Gerenciales :.");
+        getContentPane().setLayout(null);
+        
+        agregar(lblReporte, 30, 20, 80, 25);
+        agregar(cboReporte, 110, 20, 260, 25);
+        agregar(btnGenerar, 390, 20, 110, 25);
+        agregar(jScrollPane1, 30, 95, 820, 330);
+        lblTotal.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
+        agregar(lblTotal, 30, 435, 820, 25);
+
+        btnGenerar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnGenerarActionPerformed(evt);
+            }
+        });
+
+        setSize(890, 520);
+    }
+
+    private void btnGenerarActionPerformed(java.awt.event.ActionEvent evt) {
+        String reporte = cboReporte.getSelectedItem().toString();
+        if(reporte.equals("Inventario por proyecto y torre")){
+            reporteInventario();
+        }
+    }
+
+    // Variables declaration
+    private JButton btnGenerar;
+    private JComboBox<String> cboReporte;
+    private JScrollPane jScrollPane1;
+    private JLabel lblReporte;
+    private JLabel lblTotal;
+    private JTable tbReporte;
+    // End of variables declaration
+}
