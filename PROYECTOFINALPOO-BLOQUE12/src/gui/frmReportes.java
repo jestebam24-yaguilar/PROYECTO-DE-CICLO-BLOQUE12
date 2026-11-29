@@ -5,6 +5,10 @@
 package gui;
 
 import clases.Proyecto;
+import clases.Empleado;
+import clases.IngenieroResidente;
+import clases.Partida;
+import clases.Venta;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -79,6 +83,75 @@ public class frmReportes extends javax.swing.JFrame {
         lblTotal.setText("Unidades registradas: " + totalGeneral);
     }
     
+    //Venta cerrada = ya firmo contrato (incluye las que estan en morosidad o entregadas)
+    boolean esVentaCerrada(Venta venta){
+        return venta.getEstado().equals("Contrato Firmado") || venta.getEstado().equals("En Morosidad")
+                || venta.getEstado().equals("Entregada");
+    }
+    
+    //---------------- Reporte 2: productividad de asesores ----------------
+    void reporteProductividadAsesores(){
+        prepararTabla(new String[]{"DNI", "Asesor", "Ventas cerradas", "Monto vendido"});
+        int totalVentas = 0;
+        double totalMonto = 0;
+        
+        for (int i = 0; i < Sistema.gestionEmpleado.obtenerTotalEmpleados(); i++) {
+            Empleado empleado = Sistema.gestionEmpleado.obtenerEmpleados()[i];
+            if(!empleado.getRol().equals("Asesor Inmobiliario")){
+                continue;
+            }
+            int cantidad = 0;
+            double monto = 0;
+            for (int j = 0; j < Sistema.gestionVenta.obtenerTotalVentas(); j++) {
+                Venta venta = Sistema.gestionVenta.obtenerVentas()[j];
+                if(venta.getDniAsesor().equals(empleado.getDni()) && esVentaCerrada(venta)){
+                    cantidad++;
+                    monto = monto + venta.calcularPrecioTotal();
+                }
+            }
+            modelo.addRow(new Object[]{empleado.getDni(), empleado.getNombreCompleto(), cantidad,
+                Validacion.moneda(monto)});
+            totalVentas += cantidad;
+            totalMonto += monto;
+        }
+        modelo.addRow(new Object[]{"TOTAL", "", totalVentas, Validacion.moneda(totalMonto)});
+        lblTotal.setText("Monto total vendido: " + Validacion.moneda(totalMonto));
+    }
+    
+    //---------------- Reporte 3: avance registrado por ingeniero ----------------
+    void reporteProductividadIngenieros(){
+        prepararTabla(new String[]{"DNI", "Ingeniero", "CIP", "Proyecto", "Partidas registradas",
+            "Avance del proyecto"});
+        int totalPartidas = 0;
+        
+        for (int i = 0; i < Sistema.gestionEmpleado.obtenerTotalEmpleados(); i++) {
+            Empleado empleado = Sistema.gestionEmpleado.obtenerEmpleados()[i];
+            if(!(empleado instanceof IngenieroResidente)){
+                continue;
+            }
+            IngenieroResidente ingeniero = (IngenieroResidente) empleado;
+            Proyecto proyecto = Sistema.gestionProyecto.buscarPorCodigo(ingeniero.getCodigoProyecto());
+            int registradas = 0;
+            double avance = 0;
+            String nombreProyecto = ingeniero.getCodigoProyecto();
+            if(proyecto != null){
+                nombreProyecto = proyecto.getCodigo() + " - " + proyecto.getNombre();
+                avance = proyecto.calcularAvanceProyecto();
+                for (int j = 0; j < proyecto.obtenerTotalPartidas(); j++) {
+                    Partida partida = proyecto.obtenerPartidas()[j];
+                    if(partida.getDniIngeniero().equals(ingeniero.getDni())){
+                        registradas++;
+                    }
+                }
+            }
+            modelo.addRow(new Object[]{ingeniero.getDni(), ingeniero.getNombreCompleto(), ingeniero.getCip(),
+                nombreProyecto, registradas, String.format("%.2f%%", avance)});
+            totalPartidas += registradas;
+        }
+        modelo.addRow(new Object[]{"TOTAL", "", "", "", totalPartidas, ""});
+        lblTotal.setText("Partidas con avance registrado: " + totalPartidas);
+    }
+    
     private void agregar(JComponent componente, int x, int y, int ancho, int alto){
         componente.setBounds(x, y, ancho, alto);
         getContentPane().add(componente);
@@ -88,6 +161,8 @@ public class frmReportes extends javax.swing.JFrame {
         lblReporte = new JLabel("Reporte");
         cboReporte = new JComboBox<>();
         cboReporte.addItem("Inventario por proyecto y torre");
+        cboReporte.addItem("Productividad de asesores");
+        cboReporte.addItem("Avance registrado por ingeniero");
         btnGenerar = new JButton("Generar");
         lblTotal = new JLabel(" ");
         tbReporte = new JTable();
@@ -116,6 +191,12 @@ public class frmReportes extends javax.swing.JFrame {
         String reporte = cboReporte.getSelectedItem().toString();
         if(reporte.equals("Inventario por proyecto y torre")){
             reporteInventario();
+        }
+        if(reporte.equals("Productividad de asesores")){
+            reporteProductividadAsesores();
+        }
+        if(reporte.equals("Avance registrado por ingeniero")){
+            reporteProductividadIngenieros();
         }
     }
 
