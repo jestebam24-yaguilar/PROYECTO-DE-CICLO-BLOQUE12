@@ -23,7 +23,7 @@ import utilitario.Validacion;
  *
  * @author Antonio
  */
-public class frmAvanceObra {
+public class frmAvanceObra extends javax.swing.JFrame{
     private DefaultTableModel modelo;
 
     public frmAvanceObra() {
