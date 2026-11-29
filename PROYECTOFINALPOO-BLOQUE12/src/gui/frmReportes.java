@@ -9,6 +9,7 @@ import clases.Empleado;
 import clases.IngenieroResidente;
 import clases.Partida;
 import clases.Venta;
+import java.time.LocalDate;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
@@ -32,6 +33,7 @@ public class frmReportes extends javax.swing.JFrame {
         initComponents();
         modelo = new DefaultTableModel();
         tbReporte.setModel(modelo);
+        txtFechaCorte.setText(LocalDate.now().toString());
         setDefaultCloseOperation(javax.swing.JFrame.DISPOSE_ON_CLOSE);
     }
     
@@ -152,6 +154,37 @@ public class frmReportes extends javax.swing.JFrame {
         lblTotal.setText("Partidas con avance registrado: " + totalPartidas);
     }
     
+    //---------------- Reporte 4: cartera morosa ----------------
+    void reporteCarteraMorosa(){
+        if(!Validacion.esFecha(txtFechaCorte.getText())){
+            JOptionPane.showMessageDialog(this, "Ingrese la fecha de corte con formato aaaa-mm-dd");
+            return;
+        }
+        LocalDate corte = Validacion.convertirFecha(txtFechaCorte.getText());
+        prepararTabla(new String[]{"Contrato", "DNI", "Cliente", "Unidad", "Cuotas vencidas",
+            "Monto adeudado", "Intereses", "Dias de atraso"});
+        double totalAdeudado = 0;
+        double totalIntereses = 0;
+        
+        for (int i = 0; i < Sistema.gestionVenta.obtenerTotalVentas(); i++) {
+            Venta venta = Sistema.gestionVenta.obtenerVentas()[i];
+            if(!venta.esModificable() || venta.contarCuotasVencidas(corte) == 0){
+                continue;
+            }
+            double adeudado = venta.calcularMontoVencido(corte);
+            double intereses = venta.calcularInteresesPendientes(corte);
+            modelo.addRow(new Object[]{venta.getNumeroContrato(), venta.getCliente().getDni(),
+                venta.getCliente().getNombreCompleto(), venta.getUnidad().getCodigo(),
+                venta.contarCuotasVencidas(corte), Validacion.moneda(adeudado), Validacion.moneda(intereses),
+                venta.calcularDiasMaximoAtraso(corte)});
+            totalAdeudado += adeudado;
+            totalIntereses += intereses;
+        }
+        modelo.addRow(new Object[]{"TOTAL", "", "", "", "", Validacion.moneda(totalAdeudado),
+            Validacion.moneda(totalIntereses), ""});
+        lblTotal.setText("Deuda vencida total: " + Validacion.moneda(totalAdeudado + totalIntereses));
+    }
+    
     private void agregar(JComponent componente, int x, int y, int ancho, int alto){
         componente.setBounds(x, y, ancho, alto);
         getContentPane().add(componente);
@@ -163,7 +196,10 @@ public class frmReportes extends javax.swing.JFrame {
         cboReporte.addItem("Inventario por proyecto y torre");
         cboReporte.addItem("Productividad de asesores");
         cboReporte.addItem("Avance registrado por ingeniero");
+        cboReporte.addItem("Cartera morosa");
         btnGenerar = new JButton("Generar");
+        lblFechaCorte = new JLabel("Fecha de corte");
+        txtFechaCorte = new JTextField();
         lblTotal = new JLabel(" ");
         tbReporte = new JTable();
         jScrollPane1 = new JScrollPane(tbReporte);
@@ -174,6 +210,8 @@ public class frmReportes extends javax.swing.JFrame {
         agregar(lblReporte, 30, 20, 80, 25);
         agregar(cboReporte, 110, 20, 260, 25);
         agregar(btnGenerar, 390, 20, 110, 25);
+        agregar(lblFechaCorte, 30, 55, 100, 25);
+        agregar(txtFechaCorte, 130, 55, 100, 25);
         agregar(jScrollPane1, 30, 95, 820, 330);
         lblTotal.setFont(new java.awt.Font("Segoe UI", java.awt.Font.BOLD, 13));
         agregar(lblTotal, 30, 435, 820, 25);
@@ -198,6 +236,9 @@ public class frmReportes extends javax.swing.JFrame {
         if(reporte.equals("Avance registrado por ingeniero")){
             reporteProductividadIngenieros();
         }
+        if(reporte.equals("Cartera morosa")){
+            reporteCarteraMorosa();
+        }
     }
 
     // Variables declaration
@@ -207,5 +248,7 @@ public class frmReportes extends javax.swing.JFrame {
     private JLabel lblReporte;
     private JLabel lblTotal;
     private JTable tbReporte;
+    private JLabel lblFechaCorte;
+    private JTextField txtFechaCorte;
     // End of variables declaration
 }
