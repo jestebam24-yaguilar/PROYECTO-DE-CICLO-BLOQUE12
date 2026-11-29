@@ -11,6 +11,7 @@ import gestion.GestionEmpleado;
 import gestion.GestionProyecto;
 import gestion.GestionUnidad;
 import gestion.GestionAdicional;
+import gestion.GestionPostventa;
 
 //Clases de Juan Esteban
 import gestion.GestionCliente;
@@ -28,6 +29,7 @@ public class Sistema {
     public static GestionProyecto gestionProyecto = new GestionProyecto();
     public static GestionUnidad gestionUnidad = new GestionUnidad();
     public static GestionAdicional gestionAdicional = new GestionAdicional();
+    public static GestionPostventa gestionPostventa = new GestionPostventa();
     
     //Gestiones de Juan Esteban: clientes y ventas
     public static GestionCliente gestionCliente = new GestionCliente();
