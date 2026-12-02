@@ -131,6 +131,7 @@ public class frmEstadoCuenta extends javax.swing.JFrame {
         agregar(lblFechaCorte, 240, 20, 100, 25);
         agregar(txtFechaCorte, 340, 20, 100, 25);
         agregar(btnConsultar, 460, 20, 110, 25);
+        btnConsultar.setIcon(utilitario.Tema.icono("btn_buscar.png"));
         txaEstadoCuenta.setEditable(false);
         txaEstadoCuenta.setFont(new java.awt.Font("Monospaced", java.awt.Font.PLAIN, 12));
         agregar(jScrollPane1, 30, 60, 460, 470);

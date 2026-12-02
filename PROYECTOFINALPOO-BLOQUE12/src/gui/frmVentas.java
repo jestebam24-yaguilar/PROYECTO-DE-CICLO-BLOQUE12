@@ -292,6 +292,10 @@ public class frmVentas extends javax.swing.JFrame {
         agregar(btnCalcular, 750, 20, 170, 28);
         agregar(btnRegistrar, 750, 55, 170, 28);
         agregar(btnLimpiar, 750, 90, 170, 28);
+        btnBuscarCliente.setIcon(utilitario.Tema.icono("btn_buscar.png"));
+        btnCalcular.setIcon(utilitario.Tema.icono("btn_calcular.png"));
+        btnRegistrar.setIcon(utilitario.Tema.icono("btn_guardar.png"));
+        btnLimpiar.setIcon(utilitario.Tema.icono("btn_limpiar.png"));
         txaResumen.setEditable(false);
         agregar(jScrollPane2, 490, 160, 430, 170);
         agregar(jScrollPane1, 30, 345, 890, 190);

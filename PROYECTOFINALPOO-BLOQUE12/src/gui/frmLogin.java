@@ -110,11 +110,7 @@ public class frmLogin extends javax.swing.JFrame {
      * @param args the command line arguments
      */
     public static void main(String args[]) {
-        try{
-            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
-        }catch(Exception e){
-            e.printStackTrace();
-        }
+        utilitario.Tema.aplicar();
         java.awt.EventQueue.invokeLater(new Runnable() {
             public void run() {
                 frmLogin frm = new frmLogin();

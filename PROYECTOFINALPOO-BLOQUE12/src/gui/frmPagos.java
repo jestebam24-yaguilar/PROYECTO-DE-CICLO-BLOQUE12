@@ -180,6 +180,11 @@ public class frmPagos extends javax.swing.JFrame {
         agregar(btnPagarCuota, 260, 150, 200, 28);
         agregar(btnDesembolso, 470, 150, 230, 28);
         agregar(btnActualizarEstados, 710, 150, 190, 28);
+        btnBuscar.setIcon(utilitario.Tema.icono("btn_buscar.png"));
+        btnFirmar.setIcon(utilitario.Tema.icono("btn_firmar.png"));
+        btnPagarCuota.setIcon(utilitario.Tema.icono("btn_pagar.png"));
+        btnDesembolso.setIcon(utilitario.Tema.icono("btn_banco.png"));
+        btnActualizarEstados.setIcon(utilitario.Tema.icono("btn_revisar.png"));
         agregar(jScrollPane1, 30, 190, 870, 190);
         agregar(jScrollPane2, 30, 390, 870, 140);
 
