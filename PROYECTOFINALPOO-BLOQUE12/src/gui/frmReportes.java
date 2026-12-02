@@ -268,6 +268,8 @@ public class frmReportes extends javax.swing.JFrame {
         agregar(lblReporte, 30, 20, 80, 25);
         agregar(cboReporte, 110, 20, 260, 25);
         agregar(btnGenerar, 390, 20, 110, 25);
+        btnGenerar.setIcon(utilitario.Tema.icono("btn_buscar.png"));
+        
         agregar(lblFechaCorte, 30, 55, 100, 25);
         agregar(txtFechaCorte, 130, 55, 100, 25);
         agregar(lblDesde, 260, 55, 50, 25);

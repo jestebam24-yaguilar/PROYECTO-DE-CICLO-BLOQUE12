@@ -52,6 +52,9 @@ public class frmLogin extends javax.swing.JFrame {
         agregar(txtContrasena, 150, 110, 190, 25);
         agregar(btnIngresar, 90, 160, 110, 30);
         agregar(btnSalir, 220, 160, 110, 30);
+        
+        btnIngresar.setIcon(utilitario.Tema.icono("btn_ingresar.png"));
+        btnSalir.setIcon(utilitario.Tema.icono("cerrar.png"));
 
         btnIngresar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
