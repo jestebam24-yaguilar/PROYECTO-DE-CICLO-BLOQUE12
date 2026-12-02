@@ -109,6 +109,10 @@ public class frmEntregaPostventa extends javax.swing.JFrame {
         txtDescripcion = new JTextField();
         btnRegistrarObservacion = new JButton("Registrar observacion");
         btnCerrarObservacion = new JButton("Cerrar observacion seleccionada");
+        btnBuscar.setIcon(utilitario.Tema.icono("btn_buscar.png"));
+        btnEntregar.setIcon(utilitario.Tema.icono("btn_firmar.png"));
+        btnRegistrarObservacion.setIcon(utilitario.Tema.icono("btn_guardar.png"));
+        btnCerrarObservacion.setIcon(utilitario.Tema.icono("btn_check.png"));
         tbObservacion = new JTable();
         jScrollPane1 = new JScrollPane(tbObservacion);
 

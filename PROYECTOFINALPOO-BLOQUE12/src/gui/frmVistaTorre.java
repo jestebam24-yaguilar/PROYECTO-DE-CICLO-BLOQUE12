@@ -161,6 +161,7 @@ public class frmVistaTorre extends javax.swing.JFrame{
         agregar(lblTorre, 220, 20, 50, 25);
         agregar(cboTorre, 270, 20, 60, 25);
         agregar(btnMostrar, 350, 20, 100, 25);
+        btnMostrar.setIcon(utilitario.Tema.icono("btn_buscar.png"));
         agregar(crearLeyenda("Disponible", COLOR_DISPONIBLE), 480, 20, 85, 25);
         agregar(crearLeyenda("Separada", COLOR_SEPARADA), 570, 20, 85, 25);
         agregar(crearLeyenda("Vendida", COLOR_VENDIDA), 660, 20, 85, 25);

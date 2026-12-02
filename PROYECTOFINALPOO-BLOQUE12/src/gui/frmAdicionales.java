@@ -217,6 +217,11 @@ public class frmAdicionales extends javax.swing.JFrame{
         agregar(btnRegistrarPaquete, 190, 400, 145, 28);
         agregar(btnEliminarPaquete, 345, 400, 145, 28);
         agregar(btnLimpiarPaquete, 500, 400, 105, 28);
+        btnRegistrar.setIcon(utilitario.Tema.icono("btn_guardar.png"));
+        btnEliminar.setIcon(utilitario.Tema.icono("btn_eliminar.png"));
+        btnLimpiar.setIcon(utilitario.Tema.icono("btn_limpiar.png"));
+        btnEliminarPaquete.setIcon(utilitario.Tema.icono("btn_eliminar.png"));
+        btnLimpiarPaquete.setIcon(utilitario.Tema.icono("btn_limpiar.png"));
         agregar(jScrollPane2, 30, 435, 760, 120);
 
         cboProyecto.addActionListener(new java.awt.event.ActionListener() {
