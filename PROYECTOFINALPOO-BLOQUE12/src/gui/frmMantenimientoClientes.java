@@ -222,6 +222,11 @@ public class frmMantenimientoClientes extends javax.swing.JFrame {
         agregar(btnActualizar, 290, 240, 110, 30);
         agregar(btnEliminar, 410, 240, 110, 30);
         agregar(btnLimpiar, 530, 240, 110, 30);
+        btnBuscar.setIcon(utilitario.Tema.icono("btn_buscar.png"));
+        btnRegistrar.setIcon(utilitario.Tema.icono("btn_guardar.png"));
+        btnActualizar.setIcon(utilitario.Tema.icono("btn_editar.png"));
+        btnEliminar.setIcon(utilitario.Tema.icono("btn_eliminar.png"));
+        btnLimpiar.setIcon(utilitario.Tema.icono("btn_limpiar.png"));
         agregar(jScrollPane1, 30, 285, 820, 220);
 
         cboEstadoCivil.addActionListener(new java.awt.event.ActionListener() {
