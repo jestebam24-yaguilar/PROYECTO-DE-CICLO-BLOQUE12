@@ -123,6 +123,7 @@ public class frmAvanceObra extends javax.swing.JFrame{
         lblFecha = new JLabel("Fecha");
         txtFecha = new JTextField();
         btnRegistrar = new JButton("Registrar avance");
+        btnRegistrar.setIcon(utilitario.Tema.icono("btn_guardar.png"));
         lblAvanceTorre = new JLabel(" ");
         lblAvanceProyecto = new JLabel(" ");
         tbPartida = new JTable();

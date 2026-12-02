@@ -227,6 +227,11 @@ public class frmMantenimientoUnidades extends javax.swing.JFrame{
         agregar(btnActualizar, 340, 210, 110, 30);
         agregar(btnEliminar, 460, 210, 110, 30);
         agregar(btnLimpiar, 580, 210, 110, 30);
+        btnBuscar.setIcon(utilitario.Tema.icono("btn_buscar.png"));
+        btnRegistrar.setIcon(utilitario.Tema.icono("btn_guardar.png"));
+        btnActualizar.setIcon(utilitario.Tema.icono("btn_editar.png"));
+        btnEliminar.setIcon(utilitario.Tema.icono("btn_eliminar.png"));
+        btnLimpiar.setIcon(utilitario.Tema.icono("btn_limpiar.png"));
         agregar(jScrollPane1, 30, 255, 900, 250);
 
         cboProyecto.addActionListener(new java.awt.event.ActionListener() {
