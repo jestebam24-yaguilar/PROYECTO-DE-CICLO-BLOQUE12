@@ -25,6 +25,9 @@ public class frmPrincipal extends javax.swing.JFrame {
         escritorio = new EscritorioPersonalizado();
         this.setContentPane(escritorio);
         aplicarPermisos();
+        if(utilitario.Tema.icono("mantenimiento.png") != null){
+            setIconImage(utilitario.Tema.icono("mantenimiento.png").getImage());}
+        
     }
     
     //Si falta el icono no se cae el sistema
